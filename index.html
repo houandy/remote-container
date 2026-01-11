@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>局域网红外遥控器管理系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>局域网红外遥控器管理系统</h1>
+        
+        <!-- ESP设备选择 + 状态显示 -->
+        <div class="config-group">
+            <label for="esp_id">选择ESP设备：</label>
+            <select id="esp_id">
+                <option value="esp_tv_001">客厅电视 (esp_tv_001)</option>
+                <option value="esp_stb_001">机顶盒 (esp_stb_001)</option>
+                <option value="esp_ac_001">卧室空调 (esp_ac_001)</option>
+            </select>
+            <span id="esp_status" class="status-badge">未连接</span>
+        </div>
+
+        <!-- 红外操作区 -->
+        <div class="module">
+            <h2>红外操作</h2>
+            <div class="form-group">
+                <label>按键索引：</label>
+                <input type="number" id="key_index" min="0" max="63" value="0">
+                <label>按键名称：</label>
+                <input type="text" id="key_name" placeholder="如：电源键">
+                <label>分类：</label>
+                <input type="text" id="category" placeholder="如：电视控制" value="默认分类">
+                <label>操作对象：</label>
+                <select id="device_type">
+                    <option value="tv">电视</option>
+                    <option value="settop">机顶盒</option>
+                    <option value="air">空调</option>
+                    <option value="other">其他设备</option>
+                </select>
+                <label>指令类型：</label>
+                <select id="cmd_type">
+                    <option value="normal">普通指令</option>
+                    <option value="shutdown">关机指令</option>
+                </select>
+            </div>
+            <div class="btn-group">
+                <button id="learn_btn" class="btn btn-primary">开始学习</button>
+                <button id="send_btn" class="btn btn-success">发射红外码</button>
+                <button id="save_btn" class="btn btn-secondary">保存码库</button>
+            </div>
+            <p id="op_status" class="status"></p>
+        </div>
+
+        <!-- 码库管理区 -->
+        <div class="module">
+            <h2>红外码库管理</h2>
+            <div class="filter-group">
+                <label>分类筛选：</label>
+                <input type="text" id="category_filter" placeholder="输入分类名称">
+                <button id="filter_btn" class="btn btn-small">筛选</button>
+                <button id="import_irext_btn" class="btn btn-warning">导入IRext码库</button>
+            </div>
+            <table id="code_table">
+                <thead>
+                    <tr>
+                        <th>索引</th>
+                        <th>名称</th>
+                        <th>分类</th>
+                        <th>操作对象</th>
+                        <th>指令类型</th>
+                        <th>红外码(16进制)</th>
+                        <th>协议</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="code_table_body"></tbody>
+            </table>
+        </div>
+
+        <!-- ESP状态管理区 -->
+        <div class="module">
+            <h2>设备状态管理</h2>
+            <button id="refresh_status_btn" class="btn btn-info">刷新所有设备状态</button>
+            <div id="esp_status_list" class="status-list"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
