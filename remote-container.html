@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZIDOO 遥控器界面（最终优化版）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", "Arial", sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4eaf5 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        /* 遥控器主体 - 整体缩小尺寸 + 极致紧凑间距 */
+        .remote-container {
+            width: 240px; /* 从280px缩小到240px，核心尺寸压缩 */
+            background: #ffffff;
+            border-radius: 35px; /* 同步缩小圆角，保持比例 */
+            padding: 15px 15px; /* 内边距从20px减到15px，更紧凑 */
+            box-shadow: 
+                0 12px 30px rgba(0, 0, 0, 0.1),
+                0 4px 12px rgba(0, 0, 0, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            border: 1px solid #eee;
+            position: relative;
+            overflow: hidden;
+        }
+        /* 功能区域分隔线 - 缩小间距，更紧凑 */
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #e0e0e0, transparent);
+            margin: 6px 0; /* 从10px减到6px，极致压缩 */
+        }
+        /* 顶部功能区 - 缩小间距 */
+        .top-main-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px; /* 从15px减到8px */
+            padding: 0 10px; /* 内边距同步缩小 */
+        }
+        /* 电源键 - 同步整体缩小 */
+        .power-btn {
+            width: 40px; /* 从45px缩小到40px */
+            height: 40px; /* 从45px缩小到40px */
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f04134 0%, #d63031 100%);
+            color: white;
+            border: none;
+            font-size: 14px; /* 字体同步缩小 */
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 
+                0 5px 12px rgba(240, 65, 52, 0.4),
+                inset 0 2px 3px rgba(255, 255, 255, 0.3),
+                inset 0 -2px 3px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .power-btn:hover { transform: scale(1.03); }
+        .power-btn:active { 
+            transform: scale(0.97); 
+            box-shadow: 0 2px 8px rgba(240, 65, 52, 0.3), inset 0 1px 2px rgba(0,0,0,0.3);
+        }
+        /* 静音键 - 匹配电源键尺寸 */
+        .mute-btn-top {
+            width: 40px; /* 从45px缩小到40px */
+            height: 40px; /* 从45px缩小到40px */
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4285f4 0%, #3367d6 100%);
+            color: white;
+            border: none;
+            font-size: 14px; /* 字体同步缩小 */
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 
+                0 5px 12px rgba(66, 133, 244, 0.4),
+                inset 0 2px 3px rgba(255, 255, 255, 0.3),
+                inset 0 -2px 3px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .mute-btn-top::before {
+            content: "🔇";
+            font-size: 18px; /* 图标同步缩小 */
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        .mute-btn-top:hover { transform: scale(1.03); }
+        .mute-btn-top:active { 
+            transform: scale(0.97); 
+            box-shadow: 0 2px 8px rgba(66, 133, 244, 0.3), inset 0 1px 2px rgba(0,0,0,0.3);
+        }
+        /* 学习区 - 极致紧凑（移除标题后调整内边距和间距） */
+        .learning-area {
+            margin-bottom: 8px; /* 从15px减到8px */
+            padding: 8px; /* 从12px减到8px */
+            background: linear-gradient(135deg, #f8f8f8 0%, #f0f0f0 100%);
+            border-radius: 12px; /* 同步缩小圆角 */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e9e9e9;
+        }
+        .learning-pad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px; /* 从6px减到4px */
+        }
+        .learning-btn {
+            min-height: 25px; /* 从30px减到25px */
+            padding: 4px 0; /* 从6px减到4px */
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 1px solid #ddd;
+            color: #202124;
+            border-radius: 6px; /* 同步缩小圆角 */
+            font-size: 7px; /* 从8px缩小到7px */
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .learning-btn.arrow-btn { font-size: 9px; } /* 箭头字体同步缩小 */
+        .learning-btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .learning-btn:active {
+            transform: translateY(0);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        /* 数字键区 - 进一步缩小按键尺寸 */
+        .num-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px; /* 保持间距不变，避免过挤 */
+            margin-bottom: 8px; /* 从15px减到8px */
+            padding: 0 8px; /* 内边距同步缩小 */
+        }
+        .num-btn {
+            height: 28px; /* 从35px缩小到28px，进一步减小尺寸 */
+            width: 100%; /* 宽度自适应 */
+            border-radius: 8px; /* 同步缩小圆角 */
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 1px solid #ddd;
+            font-size: 10px; /* 从12px缩小到10px */
+            color: #202124;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 500;
+        }
+        .num-btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .num-btn:active {
+            transform: translateY(0);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        /* 导航键上下侧按键 - 同步缩小 */
+        .nav-top-side, .nav-bottom-side {
+            display: flex;
+            justify-content: space-between;
+            width: 170px; /* 从200px缩小到170px */
+            margin: 0 auto 6px; /* 从10px减到6px */
+        }
+        .top-btn, .side-btn {
+            width: 34px; /* 从38px缩小到34px */
+            height: 34px; /* 从38px缩小到34px */
+            border-radius: 8px; /* 同步缩小圆角 */
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 1px solid #ddd;
+            font-size: 10px; /* 从11px缩小到10px */
+            color: #202124;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 500;
+        }
+        .top-btn:hover, .side-btn:hover {
+            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .top-btn:active, .side-btn:active {
+            transform: translateY(0);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        /* 导航键区域 - 核心操作区适度缩小 */
+        .nav-area {
+            position: relative;
+            width: 170px; /* 从200px缩小到170px */
+            height: 170px; /* 从200px缩小到170px */
+            margin: 0 auto 8px; /* 从15px减到8px */
+            background: linear-gradient(135deg, #fafafa 0%, #f5f5f5 100%);
+            border-radius: 50%;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+        }
+        /* OK键 - 同步缩小 */
+        .nav-base {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 45px; /* 从50px缩小到45px */
+            height: 45px; /* 从50px缩小到45px */
+            border-radius: 50%;
+            background: linear-gradient(135deg, #34a853 0%, #28a745 100%);
+            color: white;
+            font-size: 12px; /* 从14px缩小到12px */
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+            z-index: 2;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .nav-base:hover {
+            transform: translate(-50%, -50%) scale(1.05);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+        }
+        .nav-base:active {
+            transform: translate(-50%, -50%) scale(0.98);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1), inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        /* 方向键 - 同步缩小 */
+        .nav-btn {
+            position: absolute;
+            width: 45px; /* 从50px缩小到45px */
+            height: 45px; /* 从50px缩小到45px */
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 1px solid #ddd;
+            font-size: 16px; /* 从18px缩小到16px */
+            color: #202124;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1;
+        }
+        .nav-btn.up { top: 8px; left: 50%; transform: translateX(-50%); }
+        .nav-btn.down { bottom: 8px; left: 50%; transform: translateX(-50%); }
+        .nav-btn.left { left: 8px; top: 50%; transform: translateY(-50%); }
+        .nav-btn.right { right: 8px; top: 50%; transform: translateY(-50%); }
+        
+        .nav-btn.up:hover, .nav-btn.down:hover {
+            transform: translateX(-50%) scale(1.05) !important;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+            border-color: #ccc;
+        }
+        .nav-btn.left:hover, .nav-btn.right:hover {
+            transform: translateY(-50%) scale(1.05) !important;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+            border-color: #ccc;
+        }
+        .nav-btn.up:active, .nav-btn.down:active {
+            transform: translateX(-50%) scale(0.98) !important;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .nav-btn.left:active, .nav-btn.right:active {
+            transform: translateY(-50%) scale(0.98) !important;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        /* 音量/频道键 - 加大按键间距 + 调整标识位置 */
+        .vol-ch-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 70px; /* 从50px加大到70px，增加按键组间距 */
+            margin-bottom: 8px; /* 从15px减到8px */
+            position: relative;
+        }
+        .vol-label, .ch-label {
+            position: absolute;
+            font-size: 12px; /* 从14px缩小到12px */
+            color: #555;
+            font-weight: 600;
+            z-index: 2;
+            text-align: center;
+            width: 35px; /* 从40px缩小到35px */
+            /* 调整到与按键同一水平线 */
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .vol-label {
+            left: calc(50% - 63px); /* 左移1px：62px → 63px */
+        }
+        .ch-label {
+            right: calc(50% - 63px); /* 右移1px：62px → 63px */
+        }
+        .vol-group, .ch-group {
+            display: flex;
+            flex-direction: column;
+            gap: 25px; /* 从15px加大到25px，增加上下按键间距 */
+            position: relative;
+            z-index: 1;
+        }
+        .vol-ch-btn {
+            height: 35px; /* 保持高度不变，保证操作手感 */
+            width: 22px; /* 从25px减到22px */
+            border-radius: 10px; /* 同步缩小圆角 */
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 1px solid #ddd;
+            font-size: 14px; /* 从16px缩小到14px */
+            color: #202124;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            position: relative;
+            overflow: visible;
+        }
+        .vol-ch-btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .vol-ch-btn:active {
+            transform: translateY(0);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        /* 底部功能键区 - 极致紧凑 */
+        .func-row-1, .func-row-2, .func-row-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px; /* 从6px减到4px */
+            margin-bottom: 5px; /* 从8px减到5px */
+            padding: 0 15px; /* 内边距同步缩小 */
+        }
+        .func-row-4-f, .func-row-5-mode {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px; /* 从6px减到4px */
+            margin-bottom: 5px; /* 从8px减到5px */
+            padding: 0 8px; /* 内边距同步缩小 */
+        }
+        .func-btn {
+            height: 26px; /* 从30px减到26px */
+            border-radius: 8px; /* 同步缩小圆角 */
+            background: linear-gradient(135deg, #f8f8f8 0%, #e9e9e9 100%);
+            border: 1px solid #ddd;
+            font-size: 9px; /* 从10px缩小到9px */
+            color: #202124;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 500;
+        }
+        .func-btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .func-btn:active {
+            transform: translateY(0);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        /* F键专属样式 */
+        .func-btn.f1 {
+            background: linear-gradient(135deg, #f04134 0%, #d63031 100%);
+            color: white;
+            border: none;
+        }
+        .func-btn.f2 {
+            background: linear-gradient(135deg, #34a853 0%, #28a745 100%);
+            color: white;
+            border: none;
+        }
+        .func-btn.f3 {
+            background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);
+            color: #202124;
+            border: none;
+        }
+        .func-btn.f4 {
+            background: linear-gradient(135deg, #4285f4 0%, #3367d6 100%);
+            color: white;
+            border: none;
+        }
+        /* 媒体模式键 - 同步缩小 */
+        .mode-btn {
+            height: 24px; /* 从28px减到24px */
+            border-radius: 6px; /* 同步缩小圆角 */
+            background: linear-gradient(135deg, #e3f2fd 0%, #d1e7dd 100%);
+            border: 1px solid #bcdff1;
+            font-size: 8px; /* 从9px缩小到8px */
+            color: #1976d2;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-transform: uppercase;
+        }
+        .mode-btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .mode-btn:active {
+            transform: translateY(0);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="remote-container">
+        <!-- 顶部功能区 -->
+        <div class="top-main-area">
+            <button class="power-btn"></button>
+            <button class="mute-btn-top"></button>
+        </div>
+
+        <!-- 分隔线 -->
+        <div class="divider"></div>
+
+        <!-- 学习区 - 移除标题 -->
+        <div class="learning-area">
+            <div class="learning-pad">
+                <button class="learning-btn power-key">POWER</button>
+                <button class="learning-btn">VOL +</button>
+                <button class="learning-btn arrow-btn">↑</button>
+                <button class="learning-btn">CH +</button>
+                
+                <button class="learning-btn source-key">SOURCE</button>
+                <button class="learning-btn arrow-btn">←</button>
+                <button class="learning-btn ok-btn">OK</button>
+                <button class="learning-btn arrow-btn">→</button>
+                
+                <button class="learning-btn return-btn">BACK</button>
+                <button class="learning-btn">VOL -</button>
+                <button class="learning-btn arrow-btn">↓</button>
+                <button class="learning-btn">CH -</button>
+            </div>
+        </div>
+
+        <!-- 分隔线 -->
+        <div class="divider"></div>
+
+        <!-- 数字键区 -->
+        <div class="num-pad">
+            <button class="num-btn">1</button>
+            <button class="num-btn">2</button>
+            <button class="num-btn">3</button>
+            <button class="num-btn">4</button>
+            <button class="num-btn">5</button>
+            <button class="num-btn">6</button>
+            <button class="num-btn">7</button>
+            <button class="num-btn">8</button>
+            <button class="num-btn">9</button>
+            <button class="num-btn">RES</button>
+            <button class="num-btn">0</button>
+            <button class="num-btn">DEL</button>
+        </div>
+
+        <!-- 导航键上方 -->
+        <div class="nav-top-side">
+            <button class="top-btn">POP</button>
+            <button class="top-btn">HOME</button>
+        </div>
+
+        <!-- 导航键 -->
+        <div class="nav-area">
+            <button class="nav-btn up">↑</button>
+            <button class="nav-btn down">↓</button>
+            <button class="nav-btn left">←</button>
+            <button class="nav-btn right">→</button>
+            <div class="nav-base">OK</div>
+        </div>
+
+        <!-- 导航键下方 -->
+        <div class="nav-bottom-side">
+            <button class="side-btn">BACK</button>
+            <button class="side-btn">MENU</button>
+        </div>
+
+        <!-- 分隔线 -->
+        <div class="divider"></div>
+
+        <!-- 音量/频道键 -->
+        <div class="vol-ch-area">
+            <div class="vol-group">
+                <button class="vol-ch-btn">+</button>
+                <button class="vol-ch-btn">-</button>
+            </div>
+            <span class="vol-label">音量</span>
+            <span class="ch-label">频道</span>
+            <div class="ch-group">
+                <button class="vol-ch-btn">+</button>
+                <button class="vol-ch-btn">-</button>
+            </div>
+        </div>
+
+        <!-- 分隔线 -->
+        <div class="divider"></div>
+
+        <!-- 底部功能键 -->
+        <div class="func-row-1">
+            <button class="func-btn">后退</button>
+            <button class="func-btn">暂停</button>
+            <button class="func-btn">快进</button>
+        </div>
+        <div class="func-row-2">
+            <button class="func-btn">字幕</button>
+            <button class="func-btn">停止</button>
+            <button class="func-btn">回放</button>
+        </div>
+        <div class="func-row-3">
+            <button class="func-btn">音轨</button>
+            <button class="func-btn">信息</button>
+            <button class="func-btn">鼠标</button>
+        </div>
+        <div class="func-row-4-f">
+            <button class="func-btn f1">F1</button>
+            <button class="func-btn f2">F2</button>
+            <button class="func-btn f3">F3</button>
+            <button class="func-btn f4">F4</button>
+        </div>
+        <div class="func-row-5-mode">
+            <button class="mode-btn">视频</button>
+            <button class="mode-btn">音乐</button>
+            <button class="mode-btn">图像</button>
+            <button class="mode-btn">文件</button>
+        </div>
+    </div>
+
+    <script>
+        // 普通按键点击反馈
+        const allButtons = document.querySelectorAll("button:not(.nav-btn):not(.nav-base)");
+        allButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                btn.style.transform = "scale(0.95)";
+                setTimeout(() => {
+                    btn.style.transform = "";
+                }, 80);
+            });
+        });
+
+        // 导航键点击反馈 - 按方向单独处理
+        const navBtns = document.querySelectorAll(".nav-btn");
+        navBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                let originalTransform;
+                if (btn.classList.contains('up') || btn.classList.contains('down')) {
+                    originalTransform = "translateX(-50%)";
+                } else {
+                    originalTransform = "translateY(-50%)";
+                }
+                btn.style.transform = `${originalTransform} scale(0.95)`;
+                setTimeout(() => {
+                    btn.style.transform = originalTransform;
+                }, 80);
+            });
+        });
+
+        // OK键点击反馈
+        const okBtn = document.querySelector(".nav-base");
+        okBtn.addEventListener("click", () => {
+            okBtn.style.transform = "translate(-50%, -50%) scale(0.95)";
+            setTimeout(() => {
+                okBtn.style.transform = "translate(-50%, -50%)";
+            }, 80);
+        });
+    </script>
+</body>
+</html>
